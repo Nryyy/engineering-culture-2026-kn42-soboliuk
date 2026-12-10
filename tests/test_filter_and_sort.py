@@ -21,3 +21,12 @@ def test_unknown_sort_is_rejected_even_with_filter():
     storage.clear()
 
     assert client.get("/items?status=done&sort=title").status_code == 422
+
+
+def test_unknown_status_is_rejected_with_explanation():
+    storage.clear()
+
+    response = client.get("/items?status=lost")
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "status"]
