@@ -57,7 +57,14 @@
 
 Перед злиттям перевіряю, що CI зелений і пункти Definition of Done виконані.
 Зливаю тільки через «Squash and merge», щоб історія `main` була лінійною, а
-заголовок коміту відповідав Conventional Commits.
+заголовок коміту відповідав Conventional Commits. Тому назву PR я пишу теж за
+Conventional Commits: для PR з кількома комітами саме вона стає заголовком
+коміту в `main`.
+
+Ці правила тримає не лише моя пам'ять, а й ruleset `main protection`
+(Settings, Rules, Rulesets): злиття тільки через pull request, лінійна історія,
+force push і видалення `main` заборонені, обхідного списку немає. Злиті гілки
+GitHub видаляє автоматично.
 
 ## AI
 
