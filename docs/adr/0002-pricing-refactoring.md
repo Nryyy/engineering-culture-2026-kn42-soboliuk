@@ -2,7 +2,7 @@
 
 ## Статус
 
-Запропоновано, https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/20
+Прийнято, https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/20
 
 ## Контекст
 

@@ -11,3 +11,5 @@
 - https://github.com/LyahovchukSergiy/engineering-culture-2026-template/pull/4#pullrequestreview-6314709554
   PATCH створює запис для невідомого id, тому запропоновано повертати 404
   і перевірити наступним GET, що запис не з’явився.
+
+На момент підготовки до злиття PR #20 зауважень від рев’юерів не надійшло.
