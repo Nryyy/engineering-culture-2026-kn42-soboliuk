@@ -1,3 +1,5 @@
+[![CI](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/actions/workflows/ci.yml/badge.svg)](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/actions/workflows/ci.yml)
+
 # Бронювання аудиторій
 
 Невеликий веб-сервіс, через який можна забронювати навчальну аудиторію під
