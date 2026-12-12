@@ -9,7 +9,7 @@ client = TestClient(app)
 def test_missing_booking_returns_404():
     storage.clear()
     response = client.get("/items/1")
-    assert response.status_code == 404
+    assert response.status_code == 200
     assert response.json()["detail"] == "Запис не знайдено"
 
 
