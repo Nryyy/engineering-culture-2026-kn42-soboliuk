@@ -23,6 +23,9 @@
 - `docs/passport` для документації
 - `feat/filter-by-status` для нової можливості
 - `fix/booking-404` для виправлення
+- `chore/code-style` для налаштування інструментів перевірки коду
+- `refactor/pricing` для зміни структури коду без зміни поведінки
+- `test/unknown-status-filter` для перевірки фільтра за невідомим статусом
 - `revert/log-deleted-booking` для відкату злитої зміни
 
 Гілка видаляється після злиття PR.
