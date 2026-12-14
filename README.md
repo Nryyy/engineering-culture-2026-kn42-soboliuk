@@ -58,7 +58,7 @@ codespace on main». Там усе вже поставлено.
 ```bash
 git clone https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk.git
 cd engineering-culture-2026-kn42-soboliuk
-make run
+APP_ENV=local make run
 ```
 
 Перший запуск створює `.venv` і ставить залежності, це займає хвилину. Сервіс
@@ -90,14 +90,17 @@ make lint
 
 ## Змінні оточення
 
-Скопіюйте `.env.example` у `.env` і заповніть те, що хочете змінити. Порожнє
-значення означає «взяти типове з `src/app/config.py`». Файл `.env` у git не
-потрапляє.
+Починаючи з 0.1.1, для запуску потрібне непорожнє значення `APP_ENV`.
+Щоб запускати сервіс командою `make run`, задайте `APP_ENV=local` у `.env`.
+Якщо файлу ще немає, скопіюйте `.env.example` у `.env` і заповніть цей рядок.
+Решта порожніх
+змінних отримують типові значення з `src/app/config.py`. Файл `.env` у Git
+не потрапляє.
 
 | Змінна | Що робить | Типове значення |
 | --- | --- | --- |
 | `APP_NAME` | назва сервісу в документації API | `Starter Service` |
-| `APP_ENV` | назва оточення: `local`, `staging`, `production` | `local` |
+| `APP_ENV` | назва оточення: `local`, `staging`, `production` | обов’язкова з 0.1.1 |
 | `APP_HOST` | адреса, на якій слухає сервіс | `127.0.0.1` |
 | `APP_PORT` | порт; змініть, якщо 8000 зайнятий | `8000` |
 | `APP_LOG_LEVEL` | рівень логів | `info` |
