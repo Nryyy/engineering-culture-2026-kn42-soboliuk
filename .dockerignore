@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!src/
+src/*.egg-info/
+**/__pycache__/
+**/*.pyc
