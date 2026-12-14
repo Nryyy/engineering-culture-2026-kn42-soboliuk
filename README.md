@@ -58,8 +58,7 @@ codespace on main». Там усе вже поставлено.
 ```bash
 git clone https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk.git
 cd engineering-culture-2026-kn42-soboliuk
-cp -n .env.example .env
-make run
+APP_ENV=local make run
 ```
 
 Перший запуск створює `.venv` і ставить залежності, це займає хвилину. Сервіс
@@ -92,8 +91,9 @@ make lint
 ## Змінні оточення
 
 Починаючи з 0.1.1, для запуску потрібне непорожнє значення `APP_ENV`.
-У прикладі для локальної роботи задано `APP_ENV=local`. Якщо у вас уже є
-`.env`, додайте цей рядок замість повторного копіювання файлу. Решта порожніх
+Щоб запускати сервіс командою `make run`, задайте `APP_ENV=local` у `.env`.
+Якщо файлу ще немає, скопіюйте `.env.example` у `.env` і заповніть цей рядок.
+Решта порожніх
 змінних отримують типові значення з `src/app/config.py`. Файл `.env` у Git
 не потрапляє.
 
