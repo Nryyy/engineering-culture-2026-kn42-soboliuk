@@ -41,3 +41,93 @@
 з кодом 422 без зміни сховища. Це обмежить розмір одного запису.
 Перед підключенням постійного сховища або реальних користувачів переглянемо
 модель і перевіримо права читання, редагування та видалення чужих заявок.
+
+## Витік токена
+
+З кореня репозиторію в PowerShell запускаю Gitleaks у режимі читання.
+
+```powershell
+docker run --rm -v "${PWD}:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --no-banner --redact -v
+git log --diff-filter=A --format=%H main -- src/app/summary.py
+```
+
+З трьох збігів одного ключа (гілка курсу, cherry-pick і main) для звіту
+беру коміт з [PR №33](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/33).
+
+```text
+Finding:     INTERNAL_API_KEY = "REDACTED"
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     4.903056
+File:        src/app/summary.py
+Line:        14
+Commit:      619ab03654a7f85851e4c2bb0e2cf596a04594d9
+```
+
+Спочатку згенерував новий ключ у локальному `.env` і переключив перевірку
+на `INTERNAL_API_KEY` з оточення. Сервіс сам видає доступ, тому після запуску
+оновленого коду старий ключ утратив силу. У [PR №35](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/35)
+прибрано константу й імпорт у тестах. Після `make run` запит на
+`GET /summary` із `X-Internal-Key: <старий ключ>` отримав 401, без заголовка
+теж 401, із новим ключем 200. Без налаштування тест підтвердив 503.
+
+Повторний скан бачить той самий коміт у main. Видалення рядка не змінює
+попередніх комітів і копій у клонах. Історію залишив, бо ключ відкликаний,
+а правила main забороняють примусовий push. Після ротації `git filter-repo`
+може знадобитися для приватної історії до першого клонування або на вимогу
+регулятора. Тоді треба узгодити переписування з усіма власниками копій.
+
+У налаштуваннях GitHub secret scanning і push protection увімкнені.
+Навчальний ключ власного формату пройшов push, а Gitleaks позначив його
+за назвою змінної й ентропією значення.
+
+## Залежності
+
+GitHub показав [CVE-2025-27516](https://github.com/advisories/GHSA-cpwx-vrp4-4pq7)
+у двох маніфестах. [PR №39](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/39) оновив Jinja2 з 3.1.5 до 3.1.6.
+Після злиття перевірив обидва сповіщення через GitHub API.
+
+| Маніфест | Сповіщення | Стан |
+| --- | --- | --- |
+| `pyproject.toml` | [№1](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/security/dependabot/1) | fixed |
+| `requirements.txt` | [№2](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/security/dependabot/2) | fixed |
+
+Для обходу обмежень Jinja через фільтр `attr` потрібно керувати шаблоном.
+У `src/app/summary.py` шаблон сталий, а назви бронювань надходять як дані
+в `render`, тому цей шлях недоступний. Dependabot alerts увімкнено.
+Щотижневу перевірку pip додано в [PR №37](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/37).
+Перше оновлення Jinja2 від бота видно в [PR №40](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/40).
+
+## Дані
+
+Перевірив зміни в усіх гілках за доменом академії, телефонним префіксом
+і словами «наказ» та «розклад». Переглянув приклади в README, тестах,
+issue і CHANGELOG. У дифах трапилися правила валідатора, згадки про
+розклад і застереження щодо документів. У тестах є умовні номери 301–305
+без прив’язки до реального розкладу. Реальних контактів і документів
+у перевірених матеріалах не виявив, видаляти записи не довелося.
+
+- Замість імен з журналу пишемо «Заявник 1», «Заявник 2». Телефони й
+  адреси пошти в описи не додаємо.
+- Для нових прикладів беремо вигадані зали на кшталт «Тест-А» та умовні
+  години. Пари з розкладу закладу не копіюємо.
+
+## Знахідка OWASP
+
+**A06:2025 Insecure Design.** До виправлення в
+[`src/app/models.py:17`](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/blob/23a5757/src/app/models.py#L17)
+і [`src/app/models.py:25`](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/blob/23a5757/src/app/models.py#L25)
+поле `description` не мало межі. Довгі описи залишалися в пам’яті процесу
+й поверталися з кожним запитом списку. У [PR №43](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/43)
+для POST та PATCH встановлено спільну межу 1000 символів. Цього вистачає
+для часу, кількості учасників і переліку обладнання. Кількість записів
+і загальний розмір HTTP-запиту ця перевірка не обмежує.
+
+```bash
+python -m pytest -q tests/test_description_limit.py
+```
+
+До зміни обидва тести падали, бо для 1001 символу POST повертав 201,
+а PATCH повертав 200. Після зміни 1000 символів зберігаються повністю,
+а 1001 дає 422. Тести повторно читають дані й перевіряють, що відхилений
+запит нічого не створив і не змінив.
