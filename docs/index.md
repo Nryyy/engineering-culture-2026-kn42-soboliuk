@@ -7,3 +7,4 @@
 - [Onboarding](onboarding.md) — перевірка інструкцій запуску.
 - [ADR 0001](adr/0001-code-style.md) — стиль коду.
 - [ADR 0002](adr/0002-pricing-refactoring.md) — рефакторинг розрахунку вартості.
+- [ADR 0003](adr/0003-require-app-env.md) — чому для запуску потрібна APP_ENV.
