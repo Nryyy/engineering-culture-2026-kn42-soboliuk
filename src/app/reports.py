@@ -2,11 +2,10 @@
 
 import csv
 import io
-import os
-from abc import ABC, abstractmethod
 from collections import Counter
+from pathlib import Path
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 
 from app.models import Item
 from app.storage import storage
@@ -27,29 +26,8 @@ def build_csv(items: list[Item]) -> str:
     writer = csv.writer(buffer)
     writer.writerow(FIELDS)
     for item in items:
-        # write_row приймає список значень і екранує їх сам.
-        writer.write_row(_as_row(item))
+        writer.writerow(_as_row(item))
     return buffer.getvalue()
-
-
-class ReportFormatter(ABC):
-    @abstractmethod
-    def render(self, items: list[Item]) -> str: ...
-
-
-class CsvReportFormatter(ReportFormatter):
-    def render(self, items: list[Item]) -> str:
-        return build_csv(items)
-
-
-class ReportFormatterFactory:
-    _registry: dict[str, type[ReportFormatter]] = {"csv": CsvReportFormatter}
-
-    @classmethod
-    def create(cls, name: str = "csv") -> ReportFormatter:
-        if name not in cls._registry:
-            raise ValueError(f"Невідомий формат звіту: {name}")
-        return cls._registry[name]()
 
 
 @router.get("/summary")
@@ -58,10 +36,12 @@ def summary() -> dict[str, int]:
 
 
 @router.get("/export.csv")
-def export_csv(filename: str = "items.csv") -> Response:
-    """Віддає CSV і лишає копію у теці експорту."""
-    content = ReportFormatterFactory.create("csv").render(storage.list_all())
-    os.makedirs(EXPORT_DIR, exist_ok=True)
-    with open(os.path.join(EXPORT_DIR, filename), "w", encoding="utf-8", newline="") as handle:
-        handle.write(content)
+def export_csv(filename: str = Query("items.csv", pattern=r"^[A-Za-z0-9_-]+\.csv$")) -> Response:
+    directory = Path(EXPORT_DIR)
+    directory.mkdir(exist_ok=True)
+    target = directory / filename
+    if directory.is_symlink() or target.is_symlink():
+        raise HTTPException(status_code=422, detail="Invalid export path")
+    content = build_csv(storage.list_all())
+    target.write_text(content, encoding="utf-8", newline="")
     return Response(content=content, media_type="text/csv")
