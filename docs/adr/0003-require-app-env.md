@@ -3,6 +3,7 @@
 ## Статус
 
 Прийнято 14.12.2026 у [PR №29](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/29).
+Запис рішення від 17.12.2026 — [PR №49](https://github.com/Nryyy/engineering-culture-2026-kn42-soboliuk/pull/49).
 
 ## Контекст
 
