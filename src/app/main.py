@@ -1,17 +1,30 @@
 """HTTP-шар сервісу: ендпойнти списку, створення, читання, оновлення й видалення."""
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.observability import emit, metrics, observe
 from app.storage import storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+emit("service.start", name=settings.app_name, environment=settings.app_env)
+app.middleware("http")(observe)
+app.get("/metrics")(metrics)
 app.include_router(summary_router)
+
+
+@app.exception_handler(Exception)
+async def internal_error(request: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        {"detail": "Internal Server Error"},
+        status_code=500,
+        headers={"X-Request-ID": request.state.request_id},
+    )
 
 
 @app.get("/health")
@@ -32,9 +45,9 @@ def list_items(status: ItemStatus | None = None, sort: str = "created_at") -> li
 
 
 @app.post("/items", response_model=Item, status_code=201)
-def create_item(payload: ItemCreate) -> Item:
+def create_item(payload: ItemCreate, request: Request) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    emit("item.created", item_id=item.id, request_id=request.state.request_id)
     return item
 
 

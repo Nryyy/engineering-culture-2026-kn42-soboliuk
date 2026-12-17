@@ -37,3 +37,19 @@ docker stop booking-service
 ```
 
 Очікуваний вивід — `booking-service`. Далі виконайте команди з [розділу «Що зробили»](rollback.md#що-зробили).
+
+## Логи та стан сервісу
+
+Для локального запуску JSON-логи йдуть у stdout. Для контейнера з портом
+8000 перевірте доступність, лічильники та останні помилки так
+
+```bash
+python tools/healthcheck.py http://127.0.0.1:8000
+curl -fsS http://127.0.0.1:8000/metrics
+docker logs --since 15m booking-service 2>/dev/null | grep '"level": "error"'
+```
+
+Код виходу 0 означає HTTP 200 від /health. За іншого коду перевірте
+`docker ps -a` і `docker logs --tail 50 booking-service`. Для конкретного
+запиту знайдіть значення заголовка X-Request-ID у полі request_id.
+Зіставте path, status і duration_ms з [цілями сервісу](slo.md).
